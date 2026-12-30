@@ -2,10 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { navGroups } from "@/config/admin-pages";
 
 export function Sidebar({ mobile = false, onNavigate }: { mobile?: boolean; onNavigate?: () => void }) {
   const pathname = usePathname();
+  const activeLinkRef = useRef<HTMLAnchorElement | null>(null);
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      activeLinkRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [pathname]);
   return (
     <aside className={`${mobile ? "flex h-full w-[min(86vw,320px)]" : "sticky top-0 hidden h-screen md:flex"} flex-col overflow-hidden border-r border-[#162A5C] bg-[#050A1A] text-white`}>
       <div className="flex h-16 shrink-0 items-center border-b border-white/10">
@@ -22,7 +30,7 @@ export function Sidebar({ mobile = false, onNavigate }: { mobile?: boolean; onNa
             {group.items.map((item) => {
               const active = pathname === item.href;
               return (
-                <Link className={`my-0.5 flex min-h-11 items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium ${active ? "bg-[#162A5C] text-white shadow-[inset_3px_0_#E6B800]" : "text-slate-300 hover:bg-white/5 hover:text-white"}`} href={item.href} key={item.href} aria-current={active ? "page" : undefined} onClick={onNavigate}>
+                <Link className={`my-0.5 flex min-h-11 items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium ${active ? "bg-[#162A5C] text-white shadow-[inset_3px_0_#E6B800]" : "text-slate-300 hover:bg-white/5 hover:text-white"}`} href={item.href} key={item.href} aria-current={active ? "page" : undefined} onClick={onNavigate} ref={active ? activeLinkRef : undefined}>
                   <span className={`grid size-7 shrink-0 place-items-center rounded-md text-[10px] font-extrabold ${active ? "bg-[#E6B800]/15 text-[#F5D033]" : "bg-white/5 text-[#A3B8D9]"}`}>{item.short}</span>{item.label}
                 </Link>
               );
