@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const backendUrl = "https://api.provplay.com";
+const backendUrl = process.env.NODE_ENV === "development"
+  ? "http://localhost:4000"
+  : "https://api.provplay.com";
 
 type ProxyOptions = {
   csrfToken?: string;
