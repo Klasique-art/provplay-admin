@@ -36,6 +36,9 @@ function object(value: unknown): Record<string, unknown> { return value && typeo
 function text(value: unknown) { return typeof value === "string" && value ? value : null; }
 function number(value: unknown) { return typeof value === "number" && Number.isFinite(value) ? value : null; }
 function display(value: unknown): string { if (value === null || value === undefined) return "—"; if (Array.isArray(value)) return value.map(display).join(", "); if (typeof value === "object") return Object.entries(object(value)).map(([key, raw]) => `${friendly(key)}: ${display(raw)}`).join(" · "); return String(value); }
-function friendly(value: string) { return value.replaceAll("_", " ").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/\b\w/g, (letter) => letter.toUpperCase()); }
+function friendly(value: unknown) {
+  const label = value === null || value === undefined || value === "" ? "Unknown" : String(value);
+  return label.replaceAll("_", " ").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
 function date(value: string) { return new Intl.DateTimeFormat("en-GH", { dateStyle: "medium" }).format(new Date(value)); }
 function duration(value: unknown) { const seconds = number(value); if (seconds === null) return "Duration unavailable"; const minutes = Math.floor(seconds / 60), remainder = Math.round(seconds % 60); return `${minutes}:${String(remainder).padStart(2, "0")}`; }
